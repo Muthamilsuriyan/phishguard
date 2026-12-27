@@ -200,7 +200,6 @@ async function handleNavigation(details) {
   try {
     const result = await scoreUrl(url);
     tabResults.set(details.tabId, result);
-    await browser.storage.session?.set?.({ ['tab_' + details.tabId]: result }).catch(() => {});
     await browser.storage.local.set({ ['tab_' + details.tabId]: result, lastResult: result });
     await updateBadge(details.tabId, result);
 

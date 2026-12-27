@@ -8,12 +8,26 @@ function setPill(label, kind) {
 
 function pct(n) { return (n * 100).toFixed(1) + '%'; }
 
+function clearChildren(el) {
+  while (el.firstChild) el.removeChild(el.firstChild);
+}
+
+function setReasons(items) {
+  const list = $('reasons');
+  clearChildren(list);
+  for (const text of items) {
+    const li = document.createElement('li');
+    li.textContent = text;
+    list.appendChild(li);
+  }
+}
+
 function renderResult(result) {
   if (!result) {
     $('current-url').textContent = 'No scannable page (browser internal page).';
     $('score-num').textContent = '--';
     $('threshold-num').textContent = '--';
-    $('reasons').innerHTML = '<li>Open a normal website (http/https) to scan it.</li>';
+    setReasons(['Open a normal website (http/https) to scan it.']);
     setPill('N/A', 'neutral');
     return;
   }
@@ -23,7 +37,7 @@ function renderResult(result) {
   $('score-num').style.color = result.label === 'PHISHING' ? '#ff8f8f' : '#7ee2a8';
 
   const reasons = result.reasons && result.reasons.length ? result.reasons : ['No reasons available'];
-  $('reasons').innerHTML = reasons.map(r => `<li>${escapeHtml(r)}</li>`).join('');
+  setReasons(reasons);
 
   const note = $('note');
   if (result.allowlisted && result.note) {
@@ -33,20 +47,12 @@ function renderResult(result) {
     note.textContent = `Note: Domain is in local known-safe allowlist (raw model: ${pct(result.raw_model_probability)}).`;
     note.classList.remove('hidden');
   } else {
+    note.textContent = '';
     note.classList.add('hidden');
   }
 
   if (result.label === 'PHISHING') setPill('PHISHING', 'danger');
   else setPill('LEGITIMATE', 'safe');
-}
-
-function escapeHtml(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#039;');
 }
 
 async function getActiveTab() {
@@ -75,7 +81,7 @@ async function loadCurrentTab() {
   } catch (e) {
     console.error(e);
     $('current-url').textContent = 'Error loading result.';
-    $('reasons').innerHTML = `<li>${escapeHtml(e.message || String(e))}</li>`;
+    setReasons([e && e.message ? e.message : String(e)]);
     setPill('ERROR', 'neutral');
   }
 }
@@ -89,19 +95,45 @@ async function loadModelInfo() {
   }
 }
 
+function renderManualResult(result) {
+  const box = $('manual-result');
+  clearChildren(box);
+  box.classList.remove('hidden', 'phishing', 'safe');
+  box.classList.add(result.label === 'PHISHING' ? 'phishing' : 'safe');
+
+  const title = document.createElement('strong');
+  title.textContent = result.label;
+  box.appendChild(title);
+
+  const summary = document.createElement('span');
+  summary.textContent = ` — ${pct(result.phishing_probability)} phishing probability`;
+  box.appendChild(summary);
+
+  const reasonsWrap = document.createElement('div');
+  reasonsWrap.style.marginTop = '6px';
+  reasonsWrap.style.color = '#c9d7e6';
+  const reasons = (result.reasons || []).slice(0, 4);
+  for (const r of reasons) {
+    const line = document.createElement('div');
+    line.textContent = `• ${r}`;
+    reasonsWrap.appendChild(line);
+  }
+  box.appendChild(reasonsWrap);
+}
+
 async function manualCheck() {
   const url = $('manual-url').value.trim();
   const box = $('manual-result');
   if (!url) return;
   box.classList.remove('hidden', 'phishing', 'safe');
+  clearChildren(box);
   box.textContent = 'Checking...';
   try {
     const result = await browser.runtime.sendMessage({ type: 'SCORE_URL', url });
-    box.classList.add(result.label === 'PHISHING' ? 'phishing' : 'safe');
-    const reasons = (result.reasons || []).slice(0, 4).map(escapeHtml).join('<br>• ');
-    box.innerHTML = `<strong>${escapeHtml(result.label)}</strong> — ${pct(result.phishing_probability)} phishing probability<br><div style="margin-top:6px;color:#c9d7e6">• ${reasons}</div>`;
+    renderManualResult(result);
   } catch (e) {
-    box.textContent = 'Error: ' + (e.message || String(e));
+    box.classList.remove('phishing', 'safe');
+    box.textContent = 'Error: ' + (e && e.message ? e.message : String(e));
   }
 }
 
