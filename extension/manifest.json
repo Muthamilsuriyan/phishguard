@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PhishGuard - Phishing URL Detector",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Detects phishing URLs using a locally trained ML model. Runs fully offline in your browser.",
   "author": "Muthamil Suriyan",
   "homepage_url": "https://github.com/Muthamilsuriyan/phishguard",
@@ -22,7 +22,9 @@
     }
   },
   "background": {
-    "scripts": ["background/background.js"]
+    "scripts": [
+      "background/background.js"
+    ]
   },
   "permissions": [
     "tabs",
@@ -35,21 +37,34 @@
   ],
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["content/content.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content/content.js"
+      ],
       "run_at": "document_start"
     }
   ],
   "web_accessible_resources": [
     {
-      "resources": ["model.json"],
-      "matches": ["<all_urls>"]
+      "resources": [
+        "model.json"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
     }
   ],
   "browser_specific_settings": {
     "gecko": {
       "id": "phishguard@muthamilsuriyan.dev",
-      "strict_min_version": "112.0"
+      "strict_min_version": "112.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
     }
   }
 }
