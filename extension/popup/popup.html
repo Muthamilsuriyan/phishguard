@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PhishGuard</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="logo">🛡️</div>
+        <div>
+          <h1>PhishGuard</h1>
+          <p class="sub">Phishing URL Detector</p>
+        </div>
+      </div>
+      <div id="status-pill" class="pill pill-neutral">Checking…</div>
+    </header>
+
+    <section class="card">
+      <div class="label">Current page</div>
+      <div id="current-url" class="url">Loading...</div>
+      <div class="score-row">
+        <div class="score-box">
+          <div class="score-num" id="score-num">--</div>
+          <div class="score-label">Phishing probability</div>
+        </div>
+        <div class="score-box">
+          <div class="score-num small" id="threshold-num">--</div>
+          <div class="score-label">Threshold</div>
+        </div>
+      </div>
+      <div id="note" class="note hidden"></div>
+    </section>
+
+    <section class="card">
+      <div class="label">Why this verdict</div>
+      <ul id="reasons" class="reasons">
+        <li>Loading...</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="label">Check any URL</div>
+      <div class="check-row">
+        <input id="manual-url" type="text" placeholder="https://example.com/login" />
+        <button id="check-btn">Check</button>
+      </div>
+      <div id="manual-result" class="manual-result hidden"></div>
+    </section>
+
+    <footer class="footer">
+      <span id="model-info">Model: loading…</span>
+      <a href="https://github.com/Muthamilsuriyan/phishguard" target="_blank" rel="noreferrer">GitHub</a>
+    </footer>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

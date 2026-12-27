@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+data/*.csv
+data/*.zip
+model/*.pkl
+model/*.joblib
+*.log
+.web-ext-artifacts/
+dist/
